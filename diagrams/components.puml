@@ -1,0 +1,60 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 160
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #123249
+skinparam shadowing false
+skinparam ArrowColor #426077
+skinparam ArrowFontSize 13
+skinparam ArrowFontColor #24465A
+skinparam BorderColor #32617C
+skinparam BackgroundColor white
+skinparam componentBackgroundColor #E1F5EF
+skinparam rectangleBackgroundColor #FFF1D8
+skinparam databaseBackgroundColor #E2EEFC
+skinparam nodeBackgroundColor #F2F7FC
+skinparam artifactBackgroundColor #E1F5EF
+skinparam nodesep 42
+skinparam ranksep 48
+title BizGenome   /   05     Компоненты системы
+[Веб-клиент\nReact] as ui
+[Панель администратора] as adm
+[HTTP API\nFastAPI] as api
+[Аккаунты и сессии] as auth
+[Подготовка и запуск] as intake
+[Чтение отчётов\nи публикация] as read
+database "PostgreSQL" as db
+[Диспетчер заданий] as disp
+queue "Redis Streams" as q
+[Обработчик исследования] as worker
+[Скоринг и сборка отчёта] as score
+[Координатор вызовов] as coord
+[Исполнитель ИИ] as llm
+[Почтовый обработчик] as mail
+rectangle "Google / Яндекс" as oauth
+rectangle "Сервис стран MEI" as mei
+rectangle "Почтовый сервис" as smtp
+rectangle "Провайдеры ИИ" as model
+ui --> api : JSON / SSE
+adm --> auth : права
+adm --> mei : задание
+api --> mei : чтение
+api --> auth : сессия
+api --> intake : подтверждение
+api --> read : отчёт
+auth --> oauth : OAuth
+auth --> db : учётные записи
+intake --> db : анализ + задание
+read --> db : снимки
+mail -up-> db : очередь писем
+mail --> smtp : SMTP / TLS
+disp -up-> db : задания
+disp --> q : публикация
+worker -up-> db : состояние
+worker --> q : получение
+worker --> score : данные
+coord -up-> db : запросы и ответы
+coord <--> llm : отдельные потоки Redis
+llm --> model : HTTPS
+@enduml
